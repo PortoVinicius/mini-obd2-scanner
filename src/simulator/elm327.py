@@ -1,37 +1,86 @@
 
-
 class ELM327Simulator:
     """
-    Simulates basic ELM327 adapter responses.
+    Simulates basic ELM327 AT and OBD2 commands.
     """
 
     def __init__(self):
         self.name = "Open OBD2 Simulator"
-        self.version = "1.0"
+        self.version = "1.5"
+        self.echo = True
+        self.line_feed = True
+        self.protocol = "6"
+
+    def reset(self):
+        """Reset simulator configuration."""
+        self.echo = True
+        self.line_feed = True
+        self.protocol = "6"
+
+        return f"ELM327 v{self.version}"
 
     def send_command(self, command):
-        command = command.strip().upper()
+        command = command.strip().upper().replace(" ", "")
 
-        responses = {
-            "ATZ": "ELM327 v1.5",
-            "ATI": "ELM327 v1.5",
+        if not command:
+            return ""
+
+        # AT Commands
+        at_commands = {
+            "ATI": f"ELM327 v{self.version}",
+            "ATDP": "ISO 15765-4 (CAN 11/500)",
+            "ATDPN": "A6",
+            "ATE0": "OK",
+            "ATE1": "OK",
+            "ATL0": "OK",
+            "ATL1": "OK",
+        }
+
+        if command == "ATZ":
+            return self.reset()
+
+        if command == "ATE0":
+            self.echo = False
+            return "OK"
+
+        if command == "ATE1":
+            self.echo = True
+            return "OK"
+
+        if command == "ATL0":
+            self.line_feed = False
+            return "OK"
+
+        if command == "ATL1":
+            self.line_feed = True
+            return "OK"
+
+        if command in at_commands:
+            return at_commands[command]
+
+        # OBD2 Commands
+        obd_commands = {
             "010C": "41 0C 1A F8",
             "010D": "41 0D 50",
             "0105": "41 05 5A",
-            "0104": "41 04 80"
+            "0104": "41 04 80",
         }
 
-        return responses.get(command, "NO DATA")
-
+        return obd_commands.get(command, "?")
+        
 
 if __name__ == "__main__":
     elm = ELM327Simulator()
 
-    print("=== OPEN OBD2 ===")
+    print("=== OPEN OBD2 SIMULATOR ===")
+    print("Type EXIT to close.")
 
-    command = input("Enter OBD2 command: ")
+    while True:
+        command = input("\nELM327 > ")
 
-    response = elm.send_command(command)
+        if command.strip().upper() == "EXIT":
+            break
 
-    print(f"Command: {command}")
-    print(f"Response: {response}")
+        response = elm.send_command(command)
+
+        print(response)
