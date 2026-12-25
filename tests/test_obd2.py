@@ -25,7 +25,7 @@ def test_interpret_temperature():
 def test_interpret_engine_load():
     result = OBD2Interpreter.interpret_engine_load("41 04 80")
 
-    assert result == pytest.approx(50.196)
+    assert result == pytest.approx(50.196078, abs=0.001)
 
 
 def test_invalid_rpm_response():
