@@ -1,3 +1,5 @@
+from src.vehicle.engine import VirtualEngine
+
 
 class ELM327Simulator:
     """
