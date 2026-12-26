@@ -85,9 +85,13 @@ dtc_result.pack(pady=5)
 
 
 def read_dtc():
+    response = elm.send_command("03")
+
+    print("Resposta do simulador:", repr(response))
+
     try:
-        response = elm.send_command("03")
         codes = dtc.interpret(response)
+        print("Códigos encontrados:", codes)
 
         if codes:
             result = "Códigos encontrados: " + ", ".join(codes)
@@ -96,11 +100,9 @@ def read_dtc():
 
         dtc_result.config(text=result, fg="#ffb74d")
 
-    except ValueError as error:
-        dtc_result.config(
-            text=f"Erro na leitura: {error}",
-            fg="#ff5252"
-        )
+    except Exception as error:
+        print("ERRO DTC:", repr(error))
+        dtc_result.config(text=f"Erro: {error}", fg="#ff5252")
 
 
 dtc_button = tk.Button(
