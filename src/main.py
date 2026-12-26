@@ -1,5 +1,5 @@
-from simulator.elm327 import ELM327Simulator
-from interpreter.obd2 import OBD2Interpreter
+from src.simulator.elm327 import ELM327Simulator
+from src.interpreter.obd2 import OBD2Interpreter
 
 
 elm = ELM327Simulator()
