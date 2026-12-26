@@ -35,12 +35,12 @@ class ELM327Simulator:
         return f"41 0D {speed:02X}"
 
     def encode_temperature(self, temperature):
-    value = temperature + 40
+        value = temperature + 40
 
         return f"41 05 {value:02X}"
 
     def encode_load(self, load):
-    value = round(load * 255 / 100)
+        value = round(load * 255 / 100)
 
         return f"41 04 {value:02X}"
     
@@ -81,20 +81,18 @@ class ELM327Simulator:
 
         if command in at_commands:
             return at_commands[command]
-
-        # OBD2 Commands
         
-# OBD2 Commands
-self.engine.update()
-
-data = self.engine.get_data()
-
-obd_commands = {
-    "010C": lambda: self.encode_rpm(data["rpm"]),
-    "010D": lambda: self.encode_speed(data["speed"]),
-    "0105": lambda: self.encode_temperature(data["temperature"]),
-    "0104": lambda: self.encode_load(data["load"]),
-}
+        # OBD2 Commands
+        self.engine.update()
+        
+        data = self.engine.get_data()
+        
+        obd_commands = {
+            "010C": lambda: self.encode_rpm(data["rpm"]),
+            "010D": lambda: self.encode_speed(data["speed"]),
+            "0105": lambda: self.encode_temperature(data["temperature"]),
+            "0104": lambda: self.encode_load(data["load"]),
+        }
 
 if command in obd_commands:
     return obd_commands[command]()
