@@ -94,10 +94,10 @@ class ELM327Simulator:
             "0104": lambda: self.encode_load(data["load"]),
         }
 
-    if command in obd_commands:
-        return obd_commands[command]()
-    
-    return "?"
+        if command in obd_commands:
+            return obd_commands[command]()
+        
+        return "?"
 
         
 
