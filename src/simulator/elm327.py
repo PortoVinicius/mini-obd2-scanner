@@ -108,7 +108,7 @@ class ELM327Simulator:
             return obd_commands[command](values[command])
 
         if command == "03":
-            return "43 03 00 00"
+            return "43 03 00 00 00"
 
         return "?"
 
