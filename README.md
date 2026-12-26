@@ -14,7 +14,7 @@ ELM327
 Bluetooth (integração futura)
 Estrutura do projeto
 
-bash```
+```
 mini-obd2-scanner/
 ├── src/
 │   ├── interpreter/
