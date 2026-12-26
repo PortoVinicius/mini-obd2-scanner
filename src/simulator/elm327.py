@@ -61,14 +61,24 @@ class ELM327Simulator:
             return at_commands[command]
 
         # OBD2 Commands
-        obd_commands = {
-            "010C": "41 0C 1A F8",
-            "010D": "41 0D 50",
-            "0105": "41 05 5A",
-            "0104": "41 04 80",
-        }
+        
+# OBD2 Commands
+self.engine.update()
 
-        return obd_commands.get(command, "?")
+data = self.engine.get_data()
+
+obd_commands = {
+    "010C": lambda: self.encode_rpm(data["rpm"]),
+    "010D": lambda: self.encode_speed(data["speed"]),
+    "0105": lambda: self.encode_temperature(data["temperature"]),
+    "0104": lambda: self.encode_load(data["load"]),
+}
+
+if command in obd_commands:
+    return obd_commands[command]()
+
+return "?"
+
         
 
 if __name__ == "__main__":
