@@ -1,3 +1,4 @@
+
 from src.vehicle.engine import VirtualEngine
 
 
@@ -13,6 +14,9 @@ class ELM327Simulator:
         self.line_feed = True
         self.protocol = "6"
 
+        # Initialize virtual engine
+        self.engine = VirtualEngine()
+
     def reset(self):
         """Reset simulator configuration."""
         self.echo = True
@@ -21,15 +25,13 @@ class ELM327Simulator:
 
         return f"ELM327 v{self.version}"
 
-    def send_command(self, command):
-        command = command.strip().upper().replace(" ", "")
-        def encode_rpm(self, rpm):
-            value = int(rpm * 4)
+    def encode_rpm(self, rpm):
+        value = int(rpm * 4)
 
-            A = (value >> 8) & 0xFF
-            B = value & 0xFF
+        A = (value >> 8) & 0xFF
+        B = value & 0xFF
 
-            return f"41 0C {A:02X} {B:02X}"
+        return f"41 0C {A:02X} {B:02X}"
 
     def encode_speed(self, speed):
         return f"41 0D {speed:02X}"
@@ -43,8 +45,9 @@ class ELM327Simulator:
         value = round(load * 255 / 100)
 
         return f"41 04 {value:02X}"
-    
-    
+
+    def send_command(self, command):
+        command = command.strip().upper().replace(" ", "")
 
         if not command:
             return ""
@@ -81,25 +84,31 @@ class ELM327Simulator:
 
         if command in at_commands:
             return at_commands[command]
-        
+
         # OBD2 Commands
-        self.engine.update()
-        
-        data = self.engine.get_data()
-        
         obd_commands = {
-            "010C": lambda: self.encode_rpm(data["rpm"]),
-            "010D": lambda: self.encode_speed(data["speed"]),
-            "0105": lambda: self.encode_temperature(data["temperature"]),
-            "0104": lambda: self.encode_load(data["load"]),
+            "010C": self.encode_rpm,
+            "010D": self.encode_speed,
+            "0105": self.encode_temperature,
+            "0104": self.encode_load,
         }
 
         if command in obd_commands:
-            return obd_commands[command]()
-        
+            self.engine.update()
+
+            data = self.engine.get_data()
+
+            values = {
+                "010C": data["rpm"],
+                "010D": data["speed"],
+                "0105": data["temperature"],
+                "0104": data["load"],
+            }
+
+            return obd_commands[command](values[command])
+
         return "?"
 
-        
 
 if __name__ == "__main__":
     elm = ELM327Simulator()
