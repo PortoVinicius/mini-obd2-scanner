@@ -23,6 +23,11 @@ mini-obd2-scanner/
 │   └── main.py
 ├── tests/
 ├── README.md
+├── app.py
+
+
+
+pip install streamlit
 ```
 
 Funcionalidades atuais
