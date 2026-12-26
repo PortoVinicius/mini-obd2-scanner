@@ -23,6 +23,28 @@ class ELM327Simulator:
 
     def send_command(self, command):
         command = command.strip().upper().replace(" ", "")
+        def encode_rpm(self, rpm):
+            value = int(rpm * 4)
+
+            A = (value >> 8) & 0xFF
+            B = value & 0xFF
+
+            return f"41 0C {A:02X} {B:02X}"
+
+    def encode_speed(self, speed):
+        return f"41 0D {speed:02X}"
+
+    def encode_temperature(self, temperature):
+    value = temperature + 40
+
+        return f"41 05 {value:02X}"
+
+    def encode_load(self, load):
+    value = round(load * 255 / 100)
+
+        return f"41 04 {value:02X}"
+    
+    
 
         if not command:
             return ""
